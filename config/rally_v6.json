@@ -1,0 +1,49 @@
+{
+  "recipe_id": "rally_sparse_v6_m2_from_prod_v8_v1",
+  "base_recipe": "config/indoor_canonical.json",
+  "launcher": "scripts/train_rally_from_prod.py (reads config/rally_canonical.json); pass --data <dataset>; everything else is unchanged from the v4 recipe",
+  "architecture": "four-frame Qwen3.6 vision encoder, temporal mean, binary MLP (identical to prod gameplay v8)",
+  "initialization": "prod gameplay v8 checkpoint, model weights only (fresh optimizer/schedule)",
+  "init_checkpoint": "/mnt/t/output/trn/skyball_gameplay/v8_val48_trainclean_qwen672x384_single_stage_4gpu_20261006_r3/best_qwen672x384_v8_single_stage_4gpu.pth.tar",
+  "dataset": "/mnt/t/data/vball/skyball/unified_dataset/derived/gameplay/rally_sparse_v6_m2_20261128_r1",
+  "dataset_windows_sha256": "fc3044a5726471e774c266f974a143e10ee1355dee74dda3fe28cf50bae3b8d4",
+  "split_file": "config/rally_sparse_v6_split.json",
+  "dataset_builder": "scripts/build_rally_sparse_v5_dataset.py --version v6 --cuts config/rally_sparse_v6_cuts.txt --base <rally_sparse_v4_m2_20261105_r2> --frames-root derived/gameplay/rally_sparse_v6_cohort_frames_<date>_r1 --output derived/gameplay/rally_sparse_v6_m2_<date>_r1 --holdout <val_v5_v6 cuts of the split file> --holdout-output derived/gameplay/rally_sparse_v6_holdout9_m2_<date>_r1",
+  "label_policy": "window t..t+3 s at 1 Hz is rally when its centre t+1.5 s is within 2 s of a human touch (all classes except referee_*); natural class ratio; human labels only",
+  "gpu_count": 2,
+  "per_gpu_batch": 4,
+  "effective_batch": 16,
+  "seed": 20260916,
+  "epochs": 4,
+  "run_command": "PYTHONPATH=/mnt/t/output/skyball_gameplay/v8_qwen_fp8_prototype_20261006_r1/site python scripts/train_rally_from_prod.py --data <dataset> --output-dir <run> --gpus 0,1",
+  "selection": "fewest GT touches missed at 0.5 on the 12 sparse v4 validation cuts, then at 0.1, then highest F1. The 9 v5/v6 holdout cuts and full10 were not used.",
+  "reference_result": {
+    "run": "/mnt/t/output/trn/skyball_gameplay/rally_sparse_v6_m2_qwen672x384_from_prod_v8_2gpu_20261128_r1",
+    "selected_epoch": 2,
+    "checkpoint_sha256": "fd618e449db8ca89fd9b5bb72de91f6f23e5a6dbc1441504ae6d7c11e9e720b0",
+    "threshold": 0.2,
+    "full10_gt_events_missed": {
+      "0.5": "4 / 8848",
+      "0.2": "4 / 8848"
+    },
+    "full10_dead_time_rejected": {
+      "0.5": 0.892,
+      "0.2": 0.888
+    },
+    "val21_fps30_gt_events_missed": {
+      "0.5": "2 / 1140",
+      "0.2": "2 / 1140"
+    },
+    "val21_fps30_dead_time_rejected": {
+      "0.5": 0.887,
+      "0.2": 0.879
+    },
+    "previous_rally_net_e2": {
+      "full10_gt_events_missed": "4 / 8848 at 0.5",
+      "full10_dead_time_rejected": 0.873,
+      "val21_fps30_gt_events_missed": "22 / 1140",
+      "val21_fps30_dead_time_rejected": 0.881
+    },
+    "known_data_flaw": "15 of the 65 v4 train cuts are 60 fps but sampled as 30 fps (half speed); reproducing the dataset reproduces this"
+  }
+}

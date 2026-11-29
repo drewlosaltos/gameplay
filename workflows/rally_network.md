@@ -85,3 +85,22 @@ the 4 s before each serve as rally were tried (2026-11-06) and did not beat
 epoch 2 on full10.
 
 This is a research model. It is not integrated in the production pipeline.
+
+## V6 (production rally net, promoted 2026-11-29)
+
+Recipe: `config/rally_v6.json`. Same architecture, launcher, seed and schedule as above; the only
+change is the training data: the v4 train cuts plus 44 human-labelled sparse v5/v6 cuts (the v6
+zips contain the v5 ones). 36,278 train windows, no auto-labelled or hard-case clips.
+
+- Split: `config/rally_sparse_v6_split.json` (109 train cuts; 21 validation cuts = the 12 v4 cuts plus
+  the 9 v5/v6 cuts that were held out of training). Cut list for the builder: `config/rally_sparse_v6_cuts.txt`.
+- Build: `scripts/build_rally_sparse_v5_dataset.py --version v6 ...` (true fps for v5/v6; needs the v4 base
+  dataset). `build_rally_autolabel_dataset.py` and `build_rally_hardcases_dataset.py` are imported by it.
+- Validation set for later runs: `scripts/build_rally_merged_val_dataset.py`, then
+  `scripts/build_rally_val_fpsfix_dataset.py`, which rebuilds the four v4 val cuts that are not 30 fps.
+- Fast rally-net-only full10: `scripts/build_full10_frame_cache.py` once, then `scripts/score_full10_fast.py`
+  per checkpoint; check with `scripts/compare_full10_scores.py`.
+- The hard-case clips are for testing only. Training on them did not help in four earlier runs, and was
+  worse on validation in an incomplete fifth.
+- Operating point in the pipeline: threshold 0.2, no padding, 1 Hz, one-second window stride. The encoder
+  runs once per frame, so a longer stride saves almost no compute and loses touches.

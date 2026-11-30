@@ -11,8 +11,8 @@ touches are not events, so the deleted plays label as no rally.
 Split by club (``clips.csv`` ``club``): ``--val-clubs`` are forced into validation and
 further clubs are drawn (seeded) until ``--val-fraction`` of clips is held out.
 
-Output: a new dataset holding the base rows unchanged (frames shared through a ``frames``
-symlink) plus the hard-case rows (``frames_hard/``), each tagged with ``source``. Training
+Output: a new dataset holding the base rows unchanged (``frames/`` hardlinked, never
+symlinked) plus the hard-case rows (``frames_hard/``), each tagged with ``source``. Training
 hard-case rows can be repeated with ``--hard-train-repeat``.
 """
 from __future__ import annotations
@@ -30,6 +30,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from skyball_gameplay.data_root import data_root, dataset_path  # noqa: E402
+from rally_frames import place_frames  # noqa: E402
 
 LONG_EDGE = 1024
 
@@ -81,7 +82,7 @@ def main() -> None:
     p.add_argument('--val-fraction', type=float, default=0.1, help='target share of clips')
     p.add_argument('--seed', type=int, default=20261122)
     p.add_argument('--hard-train-repeat', type=int, default=1)
-    p.add_argument('--frames-from', type=Path, help='reuse frames_hard from an earlier build (symlinked)')
+    p.add_argument('--frames-from', type=Path, help='reuse frames_hard from an earlier build')
     p.add_argument('--workers', type=int, default=12)
     args = p.parse_args()
     hard, out = dataset_path(args.hard), dataset_path(args.output)
@@ -110,9 +111,9 @@ def main() -> None:
         if held + clips_per_club[club] <= target + 1:
             val.add(club)
     (out / 'metadata').mkdir(parents=True)
-    (out / 'frames').symlink_to((args.base / 'frames').resolve())
+    place_frames(args.base / 'frames', out / 'frames')
     if args.frames_from:
-        (out / 'frames_hard').symlink_to((args.frames_from / 'frames_hard').resolve())
+        place_frames(args.frames_from / 'frames_hard', out / 'frames_hard')
         extracted = None
     jobs = [(hard / 'clips' / c['clip'], out, Path(c['clip']).stem) for c in clips]
     if not args.frames_from:

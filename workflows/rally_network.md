@@ -43,6 +43,8 @@ PYTHONPATH=/mnt/t/output/skyball_gameplay/v8_qwen_fp8_prototype_20261006_r1/site
   --gpus 0,1 --output-dir /mnt/t/output/trn/skyball_gameplay/rally_<tag>_<date>_r1
 ```
 
+The default dataset is the V6 one (below); pass `--data` for another.
+
 About 25 min per epoch on two GPUs. Use `--dry-run` to print the command.
 
 ## Selection and evaluation
@@ -94,6 +96,12 @@ zips contain the v5 ones). 36,278 train windows, no auto-labelled or hard-case c
 
 - Split: `config/rally_sparse_v6_split.json` (109 train cuts; 21 validation cuts = the 12 v4 cuts plus
   the 9 v5/v6 cuts that were held out of training). Cut list for the builder: `config/rally_sparse_v6_cuts.txt`.
+- Data: `derived/gameplay/rally_sparse_v6_m2_20261128_r1` owns its frames. `windows.jsonl` is V6 train plus the
+  21-cut 30-fps validation set; `windows_v6_original.jsonl` is the list V6 was trained and selected with (same
+  train rows). Hard clips (test only): `derived/gameplay/rally_hard_test132_20261129_r1`. Datasets never use symlinks
+  (`scripts/rally_frames.py`).
+- The v4 list and recipe stay in `/mnt/t/data/vball/skyball/gameplay/rally_sparse_v4_m2_20261105_r2`: its frames are a
+  link to the V6 folder.
 - Build: `scripts/build_rally_sparse_v5_dataset.py --version v6 ...` (true fps for v5/v6; needs the v4 base
   dataset). `build_rally_autolabel_dataset.py` and `build_rally_hardcases_dataset.py` are imported by it.
 - Validation set for later runs: `scripts/build_rally_merged_val_dataset.py`, then
@@ -101,6 +109,6 @@ zips contain the v5 ones). 36,278 train windows, no auto-labelled or hard-case c
 - Fast rally-net-only full10: `scripts/build_full10_frame_cache.py` once, then `scripts/score_full10_fast.py`
   per checkpoint; check with `scripts/compare_full10_scores.py`.
 - The hard-case clips are for testing only. Training on them did not help in four earlier runs, and was
-  worse on validation in an incomplete fifth.
+  worse on validation in a fifth.
 - Operating point in the pipeline: threshold 0.2, no padding, 1 Hz, one-second window stride. The encoder
   runs once per frame, so a longer stride saves almost no compute and loses touches.

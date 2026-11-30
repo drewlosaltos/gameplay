@@ -29,6 +29,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from skyball_gameplay.data_root import data_root, dataset_path  # noqa: E402
 from build_rally_autolabel_dataset import extract  # noqa: E402
 from build_rally_hardcases_dataset import probe  # noqa: E402
+from rally_frames import place_frames  # noqa: E402
 
 
 def xml_events(path: Path) -> list[tuple[int, str]]:
@@ -106,9 +107,9 @@ def main() -> None:
         list(pool.map(extract, todo))
     out.mkdir(parents=True)
     for link in sorted(q.name for q in base.iterdir() if q.name.startswith('frames')):
-        (out / link).symlink_to((base / link).resolve())
+        place_frames(base / link, out / link)
     link = f'frames_{args.version}'
-    (out / link).symlink_to((froot / 'frames_hard').resolve())
+    place_frames(froot / 'frames_hard', out / link)
     base_rows = [json.loads(line) for line in (base / 'metadata/windows.jsonl').open()]
     train, held, per_cut = [], [], []
     for c in cuts:
@@ -128,7 +129,7 @@ def main() -> None:
     write(out, base_rows + train, summary)
     if args.holdout:
         hold.mkdir(parents=True)
-        (hold / link).symlink_to((froot / 'frames_hard').resolve())
+        place_frames(froot / 'frames_hard', hold / link)
         write(hold, held, summary)
 
 

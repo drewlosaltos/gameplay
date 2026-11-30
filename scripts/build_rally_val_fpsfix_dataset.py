@@ -17,6 +17,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from skyball_gameplay.data_root import data_root, dataset_path  # noqa: E402
 from build_rally_sparse_v5_dataset import rows_for, write  # noqa: E402
 from build_rally_hardcases_dataset import probe  # noqa: E402
+from rally_frames import place_frames  # noqa: E402
 
 DATA = data_root()
 PSEUDO = DATA / ('derived/detector/pseudo/sparse_v4_xl_dense_fullcls_ctx12_active6_stable_'
@@ -85,13 +86,13 @@ def main():
     kept = [x for x in rows if x['video_id'] not in info]
     out.mkdir(parents=True)
     for l in base.iterdir():
-        if l.is_symlink():
-            (out / l.name).symlink_to(l.resolve())
-    (out / 'frames_val30').symlink_to((froot / 'frames_val30').resolve())
+        if l.is_dir() and l.name.startswith('frames'):
+            place_frames(l, out / l.name)
+    place_frames(froot / 'frames_val30', out / 'frames_val30')
     s = {'base': str(base), 'rebuilt': rep}
     write(out, kept + new, s)
     only.mkdir(parents=True)
-    (only / 'frames_val30').symlink_to((froot / 'frames_val30').resolve())
+    place_frames(froot / 'frames_val30', only / 'frames_val30')
     write(only, new, s)
     print(json.dumps(rep, indent=1))
 

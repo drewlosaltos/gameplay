@@ -1,12 +1,14 @@
 #!/usr/bin/env python3
 """Rally dataset with one monolithic validation set: BASE's train and val rows, plus HOLDOUT's val rows.
 
-No window is changed; BASE and HOLDOUT are read only and frames are symlinked. Refuses to write over an existing
+No window is changed; BASE and HOLDOUT are read only and frames are placed as real files. Refuses to write over an existing
 output, and fails if a cut is in both train and val, a window id repeats, or a frame file is missing.
 """
 import argparse, hashlib, json
 from collections import Counter
 from pathlib import Path
+
+from rally_frames import place_frames
 
 
 def load(d):
@@ -31,14 +33,14 @@ def main():
     links = {}
     for d in (a.base, a.holdout):
         for l in d.iterdir():
-            if l.is_symlink():
+            if l.is_dir() and l.name.startswith('frames'):
                 assert links.setdefault(l.name, l.resolve()) == l.resolve(), l.name
     miss = {f for r in rows if r['split'] == 'val' for f in r['frame_paths']
             if not (links[f.split('/')[0]] / f.split('/', 1)[1]).is_file()}
     assert not miss, f'{len(miss)} missing val frames'
     (a.output / 'metadata').mkdir(parents=True)
     for n, t in links.items():
-        (a.output / n).symlink_to(t)
+        place_frames(t, a.output / n)
     blob = ''.join(json.dumps(r, sort_keys=True) + '\n' for r in rows)
     (a.output / 'metadata/windows.jsonl').write_text(blob)
     (a.output / 'metadata/class_to_idx.json').write_bytes((a.base / 'metadata/class_to_idx.json').read_bytes())

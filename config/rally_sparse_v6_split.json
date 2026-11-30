@@ -6,17 +6,20 @@
   "sparse_v5_v6": "annotations/indoor/sparse/v6/skill"
  },
  "datasets": {
-  "train_and_val_v4": {
+  "train_and_val_fps30 (current validation)": {
    "path": "derived/gameplay/rally_sparse_v6_m2_20261128_r1",
+   "windows": "metadata/windows.jsonl",
+   "windows_sha256": "01ee18078478c24c1c9d51215f712c46f091dba7aecf0b82de1ec2fa2344be8b"
+  },
+  "train_and_val_v4 (V6 as trained)": {
+   "path": "derived/gameplay/rally_sparse_v6_m2_20261128_r1",
+   "windows": "metadata/windows_v6_original.jsonl",
    "windows_sha256": "fc3044a5726471e774c266f974a143e10ee1355dee74dda3fe28cf50bae3b8d4"
   },
   "val_v5_v6": {
-   "path": "derived/gameplay/rally_sparse_v6_holdout9_m2_20261128_r1",
+   "path": "derived/gameplay/rally_sparse_v6_m2_20261128_r1",
+   "windows": "metadata/windows_holdout9.jsonl",
    "windows_sha256": "5acbcbb87762b30e1a95727f336d2901b85dadc916c753300ee7d1a9f9e60496"
-  },
-  "val_fps30 (current validation)": {
-   "path": "derived/gameplay/rally_sparse_v6_m2_val21_fps30_20261129_r1",
-   "windows_sha256": "01ee18078478c24c1c9d51215f712c46f091dba7aecf0b82de1ec2fa2344be8b"
   }
  },
  "train": [
@@ -447,7 +450,11 @@
    "job_fc75bb3d1540_play121_t3072.8",
    "job_fd356ca2e5c9_play114_t3639.5"
   ],
-  "note": "13 + 119 are the whole hard-case set (132). Not used to train or select V6. Two of the 119 (job_ac52d9dd90ab_play63_t1979.7, job_da2a629d97c4_play111_t2837.2) are the films of val cuts 007193 and 006937."
+  "note": "13 + 119 are the whole hard-case set (132). Not used to train or select V6. Two of the 119 (job_ac52d9dd90ab_play63_t1979.7, job_da2a629d97c4_play111_t2837.2) are the films of val cuts 007193 and 006937.",
+  "dataset": {
+   "path": "derived/gameplay/rally_hard_test132_20261129_r1",
+   "windows_sha256": "f11f9078cbbcb6e1f7f05c8ec996a213a3ee57ee0bce94bd6a8a0ffd134a9cfb"
+  }
  },
  "checkpoint": {
   "run": "/mnt/t/output/trn/skyball_gameplay/rally_sparse_v6_m2_qwen672x384_from_prod_v8_2gpu_20261128_r1",

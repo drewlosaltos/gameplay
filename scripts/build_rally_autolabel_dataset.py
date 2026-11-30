@@ -26,6 +26,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from skyball_gameplay.data_root import dataset_path  # noqa: E402
+from rally_frames import place_frames  # noqa: E402
 from build_rally_hardcases_dataset import LONG_EDGE, probe  # noqa: E402
 
 
@@ -104,8 +105,8 @@ def main() -> None:
     for link in sorted(q.name for q in base.iterdir() if q.name.startswith('frames')):
         if link == args.frames_link:
             p.error(f'--base already has {link}; pass another --frames-link')
-        (out / link).symlink_to((base / link).resolve())
-    (out / args.frames_link).symlink_to((froot / 'frames_hard').resolve())
+        place_frames(base / link, out / link)
+    place_frames(froot / 'frames_hard', out / args.frames_link)
     rows = [json.loads(line) for line in (base / 'metadata/windows.jsonl').open()]
     n_base = len(rows)
     per_cut = []

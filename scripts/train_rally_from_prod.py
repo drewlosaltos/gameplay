@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Train the rally classifier (``config/rally_canonical.json``).
+"""Train the rally classifier (``config/rally_canonical.json`` on the ``config/rally_v6.json`` dataset).
 
 The canonical gameplay recipe (``config/indoor_canonical.json``) with these changes:
 the rally dataset, ``--init-checkpoint`` = production v8 gameplay checkpoint,
@@ -17,6 +17,7 @@ import sys
 
 REPO = Path(__file__).resolve().parents[1]
 RECIPE = REPO / 'config/rally_canonical.json'
+V6_RECIPE = REPO / 'config/rally_v6.json'  # the current dataset; everything else is unchanged from v4
 sys.path.insert(0, str(REPO))
 from skyball_gameplay.data_root import dataset_path  # noqa: E402
 
@@ -48,7 +49,7 @@ def main() -> None:
     recipe = json.loads(RECIPE.read_text())
     base = json.loads((REPO / recipe['base_recipe']).read_text())
     p = argparse.ArgumentParser(description=__doc__)
-    p.add_argument('--data', type=Path, default=dataset_path(recipe['dataset']))
+    p.add_argument('--data', type=Path, default=dataset_path(json.loads(V6_RECIPE.read_text())['dataset']))
     p.add_argument('--output-dir', type=Path, required=True)
     p.add_argument('--gpus', default='0,1')
     p.add_argument('--init-checkpoint', type=Path, default=Path(recipe['init_checkpoint']))

@@ -4,111 +4,33 @@
 # Superseded models and old notes: docs/history/model_registry_history.yaml.
 
 schema_version: 2
-updated_at: "2026-10-07"
+updated_at: "2026-12-03"
 
 domain_models:
   beach:
-    model_id: v7_beach_siglip512_prod_finetune_gpu0_20260723
+    model_id: rally_beach_sparse_v1_m2_from_prod_v8_epoch3_20261203_r1
     status: production
-    qualification_status: beach_validation_approved_by_user
-    pipeline_status: production_model_not_yet_integrated
     production: true
     production_scope: beach_volleyball
-    production_release: skyball-beach-prod-20260724-r1
-    selection_metric: held-out beach validation F1 at the fixed 0.5 threshold
-    checkpoint_selection_metric: validation accuracy (epoch 3); F1 reported by standalone evaluation
-    threshold: 0.5
-    accuracy: 0.9306880964339528
-    balanced_accuracy: 0.9312771998323204
-    precision: 0.9463937621832359
-    recall: 0.9212523719165086
-    f1: 0.9336538461538463
-    roc_auc: 0.9761421145040796
-    confusion: { tn: 882, fp: 55, fn: 83, tp: 971 }
-
-    architecture: timm SigLIP-Base v2 WebLI encoder over 4 frames, average pooled embeddings, binary head
-    dataset: /mnt/t/data/vball/skyball/gameplay/v7
+    production_release: skyball-beach-prod-20261203-r1
+    promoted_at: "2026-12-03"
+    approval: explicit user request 2026-12-03 to promote a gameplay-v8-init beach rally checkpoint and run it as a gate before the beach detector
+    role: rally gate (window centre within 2 s of a touch), run before the beach detector; replaces v7_beach_siglip512_prod_finetune_gpu0_20260723 (gameplay vs break classifier, never wired into the pipeline)
+    pipeline_status: pipeline deploy/runpod/beach/beach_gate.py + skyball_beach run --frame-ranges (on by default; SKYBALL_BEACH_GAMEPLAY_GATE=0 turns it off)
+    threshold: 0.2
+    architecture: four-frame Qwen3.6 vision encoder, temporal mean, binary MLP (same as the indoor rally gate)
+    recipe: config/rally_beach_v1.json
+    dataset: /mnt/t/data/vball/skyball/unified_dataset/derived/gameplay/rally_beach_sparse_v1_m2_20261203_r1
+    split: /mnt/t/data/vball/skyball/unified_dataset/splits/rally_beach_sparse_v1_v1.json
+    checkpoint_sha256: 2433d1bc5ed33a6e4c7baa24500b6a9cce831bc0370798ca594fe4f784053b75
+    bundle: googdrive:skyball/checkpoints/gameplay/rally_beach_sparse_v1_m2_from_prod_v8_epoch3_20261203_r1
+    local_bundle: /mnt/t/output/skyball_pipeline/gameplay_releases/rally_beach_sparse_v1_m2_from_prod_v8_epoch3_20261203_r1-skyball-beach-prod-20261203-r1-portable
     validation:
-      domain: beach_volleyball
-      source_video_split: held_out
-      population_videos: 47
-      train_videos: 38
-      validation_videos: 9
-      validation_windows: 1991
-      population_manifest: /home/atao/vsdevel/skyball/gameplay/validation/gameplay_v7_beach_population_v1.json
-      validation_manifest: /home/atao/vsdevel/skyball/gameplay/validation/gameplay_v7_beach_val_v1.json
-      dataset_audit: /mnt/t/output/skyball_gameplay/v7_beach_build_finetune_20260723/dataset_validation.json
-      result_record: /home/atao/vsdevel/skyball/gameplay/validation/gameplay_v7_beach_finetune_v1.json
-      baseline:
-        model_id: v5_siglip_base_f4_avg_h512w512_step4s2_lr1e4_blr5e6_20260719
-        accuracy: 0.7553992968357609
-        f1: 0.7170249854735621
-        metrics: /mnt/t/output/skyball_gameplay/v7_beach_build_finetune_20260723/prod_checkpoint_beach_val/metrics.json
-      selected_model:
-        accuracy_improvement: 0.1752887995981919
-        f1_improvement: 0.2166288606802842
-        metrics: /mnt/t/output/trn/skyball_gameplay/v7_beach_siglip512_prod_finetune_gpu0_20260723/eval_siglip_base_f4_avg_binary_h512w512_step4s2_pre_drop010/metrics.json
-        cohort_metrics: /mnt/t/output/trn/skyball_gameplay/v7_beach_siglip512_prod_finetune_gpu0_20260723/eval_siglip_base_f4_avg_binary_h512w512_step4s2_pre_drop010/validation_cohort_metrics.json
-
-    full_video_gameplay_gate:
-      status: not_run_for_beach_domain
-      contract_id: null
-      temporal_policy: null
-      annotated_gameplay_recall: null
-      confirmed_gt_action_recall: null
-      rally_full_coverage_recall: null
-      matched_true_actions_rejected: null
-      valid_predicted_plays_rejected: null
-      outside_3s_action_fp_current: null
-      outside_3s_action_fp_rejected: null
-      outside_3s_action_fp_remaining: null
-      outside_3s_action_fp_rejected_fraction: null
-      scope_note: Explicitly selected by the user as the beach-domain production model; this does not replace or weaken the canonical gate for the general production model.
-
-    runtime:
-      checkpoint_format: pytorch
-      portable_runtime_status: not_built
-      input_shape: [batch, 4, 3, 512, 512]
-      input_dtype: float32
-      outputs: [logits]
-
-    publication_status: published_production
-    publication:
-      remote_path: googdrive:skyball/checkpoints/gameplay/v7_beach_siglip512_prod_finetune_gpu0_20260723
-      catalog: googdrive:skyball/checkpoints/catalog.json
-      catalog_pointer: recommended_by_domain.beach_volleyball.gameplay
-      manifest_sha256: e1c7e015431902114f8adadf78afebff72f0cb6569b6c4531cf80c52766dfc96
-      checkpoint_sha256: 9ebb4ee8f15218526d41622a2200abed5052f0e0cc274ead861dd646b69400a3
-      published_at: "2026-07-24T11:05:07-07:00"
-      artifact_format: pytorch_checkpoint_with_validation_evidence
-
-    hparams:
-      backbone: vit_base_patch16_siglip_512.v2_webli
-      pretrained_from_production_checkpoint: true
-      input_frames: 4
-      label_mode: binary
-      epochs: 4
-      selected_epoch: 3
-      optimizer: adamw
-      head_lr: 0.0001
-      backbone_lr_multiplier: 0.05
-      lr_scheduler: step
-      lr_step_size: 2
-      lr_gamma: 0.1
-      image_size: [512, 512]
-      train_geometry: random_crop
-      crop_scale_min: 0.65
-      augmentation: shared RandAugment (2 ops, magnitude 5), color jitter 0.1, erasing 0.1
-      global_microbatch_size: 16
-      grad_accum_steps: 8
-      effective_global_batch_size: 128
-
-    initialized_from: /mnt/t/output/trn/skyball_gameplay/v5_siglip_base_f4_avg_h512w512_step4s2_lr1e4_blr5e6_20260719/best_siglip_base_f4_avg_binary_h512w512_step4s2_pre_drop010.pth.tar
-    checkpoint: /mnt/t/output/trn/skyball_gameplay/v7_beach_siglip512_prod_finetune_gpu0_20260723/best_siglip_base_f4_avg_binary_h512w512_step4s2_pre_drop010.pth.tar
-    checkpoint_sha256: 9ebb4ee8f15218526d41622a2200abed5052f0e0cc274ead861dd646b69400a3
-    launcher: scripts/run_v7_beach_finetune.sh
-    network_definition: /home/atao/vsdevel/skyball/gameplay/skyball_gameplay/modeling.py::TemporalFeatureAveragePoolClassifier
-
+      split: 6 held-out beach cuts (whole films), 231 human touches, 1,062 windows
+      gt_events_missed_at_0.2: 4/231 (training evaluator); 3/231 (pipeline runtime)
+      window_f1: 0.916
+      indoor_v6_rally_net_same_cuts: 5/231 (training evaluator); 4/231 (pipeline runtime); window F1 0.863
+    previous: v7_beach_siglip512_prod_finetune_gpu0_20260723 (moved to docs/history/model_registry_history.yaml)
 best_model: &qwen_v8_production
   model_id: v8_val48_qwen672x384_single_stage_fp8_20261006_r3
   status: production_selected

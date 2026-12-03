@@ -1,0 +1,30 @@
+{
+  "recipe_id": "rally_beach_sparse_v1_m2_from_prod_v8_v1",
+  "scope": "beach_volleyball",
+  "base_recipe": "config/rally_canonical.json (itself config/indoor_canonical.json): same architecture, init, batch, seed, epochs",
+  "launcher": "PYTHONPATH=/mnt/t/output/skyball_gameplay/v8_qwen_fp8_prototype_20261006_r1/site python scripts/train_rally_from_prod.py --data derived/gameplay/rally_beach_sparse_v1_m2_20261203_r1 --output-dir <run> --gpus 0,1",
+  "architecture": "four-frame Qwen3.6 vision encoder, temporal mean, binary MLP (identical to prod gameplay v8 and the indoor rally nets)",
+  "initialization": "prod gameplay v8 checkpoint, model weights only (user choice 2026-12-03; an indoor-V6-init arm was trained too and did not beat it)",
+  "dataset": "derived/gameplay/rally_beach_sparse_v1_m2_20261203_r1",
+  "dataset_windows_sha256": "76821cb56a13757318865f39083895454004758f400ff1cf4b4fea1816a6394c",
+  "dataset_builder": "scripts/build_rally_beach_sparse_dataset.py --output derived/gameplay/rally_beach_sparse_v1_m2_20261203_r1 --val-cuts <the 6 val cuts of the split>",
+  "split_file": "unified_dataset/splits/rally_beach_sparse_v1_v1.json (54 train / 6 val cuts, val held out by whole film)",
+  "label_policy": "window t..t+3 s at 1 Hz is rally when its centre t+1.5 s is within 2 s of a human touch in annotations/beach/sparse/v1 (all classes except referee_*); true fps per cut; natural class ratio; human labels only",
+  "gpu_count": 2,
+  "per_gpu_batch": 4,
+  "effective_batch": 16,
+  "seed": 20260916,
+  "epochs": 4,
+  "selection": "user rule: fewest touches missed on the 6 val cuts at threshold 0.2, then window F1. Epochs 2-4 tie at 4/231; epoch 3 has the best F1 (0.916).",
+  "reference_result": {
+    "run": "/mnt/t/output/trn/skyball_gameplay/rally_beach_sparse_v1_m2_qwen672x384_from_prod_v8_2gpu_20261203_r1",
+    "selected_epoch": 3,
+    "checkpoint_sha256": "2433d1bc5ed33a6e4c7baa24500b6a9cce831bc0370798ca594fe4f784053b75",
+    "model_id": "rally_beach_sparse_v1_m2_from_prod_v8_epoch3_20261203_r1",
+    "threshold": 0.2,
+    "val6_gt_events_missed": "4 / 231 (training evaluator, frames at exact seconds); 3 / 231 through the pipeline runtime",
+    "val6_window_f1": 0.916,
+    "indoor_v6_on_val6": "5 / 231 (training evaluator); 4 / 231 through the pipeline runtime; window F1 0.863",
+    "study": "/mnt/t/output/skyball_gameplay/rally_beach_20261203 (table.md, val_metrics.json)"
+  }
+}

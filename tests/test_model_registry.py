@@ -46,29 +46,19 @@ def test_best_model_records_portable_runtime_assets() -> None:
 
 
 def test_beach_domain_model_records_production_selection_and_evidence() -> None:
-    """Beach routing should resolve the explicitly approved v7 specialist."""
+    """Beach routing resolves the beach rally gate promoted 2026-12-03 (v7 is in history)."""
     registry = yaml.safe_load(REGISTRY_PATH.read_text(encoding="utf-8"))
     model = registry["domain_models"]["beach"]
 
+    assert model["model_id"] == "rally_beach_sparse_v1_m2_from_prod_v8_epoch3_20261203_r1"
     assert model["status"] == "production"
     assert model["production"] is True
     assert model["production_scope"] == "beach_volleyball"
-    assert model["pipeline_status"] == "production_model_not_yet_integrated"
-    assert model["threshold"] == 0.5
-    assert model["f1"] == 0.9336538461538463
-    assert model["validation"]["validation_videos"] == 9
-    assert model["validation"]["validation_windows"] == 1991
-    assert model["full_video_gameplay_gate"]["status"] == "not_run_for_beach_domain"
-    assert model["publication_status"] == "published_production"
-    assert (
-        model["publication"]["remote_path"]
-        == "googdrive:skyball/checkpoints/gameplay/"
-        "v7_beach_siglip512_prod_finetune_gpu0_20260723"
-    )
-    assert (
-        model["publication"]["catalog_pointer"]
-        == "recommended_by_domain.beach_volleyball.gameplay"
-    )
-    assert len(model["publication"]["manifest_sha256"]) == 64
-    assert Path(model["checkpoint"]).is_absolute()
+    assert model["threshold"] == 0.2
+    assert model["recipe"] == "config/rally_beach_v1.json"
+    assert (REGISTRY_PATH.parent / model["recipe"]).is_file()
+    assert model["bundle"] == "googdrive:skyball/checkpoints/gameplay/" + model["model_id"]
     assert len(model["checkpoint_sha256"]) == 64
+    history = yaml.safe_load((REGISTRY_PATH.parent / "docs/history/model_registry_history.yaml").read_text(encoding="utf-8"))
+    assert history["beach_v7_superseded_20261203"]["model_id"] == "v7_beach_siglip512_prod_finetune_gpu0_20260723"
+
